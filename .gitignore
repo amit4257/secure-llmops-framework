@@ -1,0 +1,23 @@
+# Python virtual environment
+.venv/
+venv/
+# Python temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+# VS Code settings
+.vscode/
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+# Ollama model backups
+kubernetes/backup/
+*.tar
+*.tar.gz
+# Logs
+*.log
+# Local test and coverage files
+.coverage
+htmlcov/
