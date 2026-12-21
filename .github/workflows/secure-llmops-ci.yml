@@ -28,7 +28,7 @@ jobs:
           python -m pytest tests/test_api.py -v
       - name: Validate Model Baseline and LLM Security Evidence
         run: |
-          python model-security/validate_security.py
+          python model-security/validate-security.py
       - name: Build container image
         run: |
           docker build -t secure-llmops-api:${{ github.sha }} .
