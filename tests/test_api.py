@@ -17,3 +17,10 @@ def test_missing_prompt():
         json={}
     )
     assert response.status_code == 422
+
+def test_metrics_endpoint():
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "llm_inference_requests_total" in response.text
+    assert "llm_inference_latency_seconds" in response.text
+    assert "llm_tokens_per_second" in response.text
