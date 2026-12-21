@@ -17,7 +17,7 @@ spec:
         kubernetes.io/hostname: multinode-demo-m02
       containers:
         - name: fastapi
-          image: secure-llmops-api:v1
+          image: secure-llmops-api:v2
           imagePullPolicy: Never
           ports:
             - containerPort: 8000
