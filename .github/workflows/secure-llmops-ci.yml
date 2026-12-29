@@ -68,7 +68,7 @@ jobs:
       - name: Generate Trivy SARIF Report
         id: trivy_sarif
         if: success() || failure()
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: secure-llmops-api:${{ github.sha }}
           format: sarif
