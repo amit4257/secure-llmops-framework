@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  security-events: write
 jobs:
   test-build-scan:
     runs-on: ubuntu-latest
@@ -28,7 +29,30 @@ jobs:
           python -m pytest tests/test_api.py -v
       - name: Validate Model Baseline and LLM Security Evidence
         run: |
-          python model-security/validate-security.py
+          python model-security/validate- security.py
+      - name: Publish LLM Security Summary
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          with open("model-security/model-baseline.json") as f:
+              baseline = json.load(f)
+          with open("model-security/security-results.json") as f:
+              evidence = json.load(f)
+          print("## LLM Security Evidence")
+          print()
+          print(f"**Model:** `{baseline['model']}`")
+          print()
+          print("**Model baseline:** Recorded digest validated")
+          print()
+          print("| Behavioral probe | HTTP status |")
+          print("|---|---|")
+          for result in evidence["results"]:
+              print(f"| {result['test']} | {result['status_code']} |")
+          print()
+          print("**Note:** Behavioral probes are observations, not proof of attack resistance.")
+          print("CI validates saved evidence; it does not test the live model.")
+          PY
       - name: Build container image
         run: |
           docker build -t secure-llmops-api:${{ github.sha }} .
@@ -41,3 +65,17 @@ jobs:
           vuln-type: os,library
           ignore-unfixed: true
           exit-code: "1"
+      - name: Generate Trivy SARIF Report
+        if: always()
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: secure-llmops-api:v2
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+      - name: Upload Trivy SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
