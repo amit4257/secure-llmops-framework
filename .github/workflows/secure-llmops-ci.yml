@@ -66,16 +66,17 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
       - name: Generate Trivy SARIF Report
-        if: always()
-        uses: aquasecurity/trivy-action@0.33.1
+        id: trivy_sarif
+        if: success() || failure()
+        uses: aquasecurity/trivy-action@0.36.0
         with:
-          image-ref: secure-llmops-api:v2
+          image-ref: secure-llmops-api:${{ github.sha }}
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
           exit-code: '0'
       - name: Upload Trivy SARIF to GitHub Security
-        if: always()
+        if: always() && steps.trivy_sarif.outcome == 'success'
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-results.sarif
