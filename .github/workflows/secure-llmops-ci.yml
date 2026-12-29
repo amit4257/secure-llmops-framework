@@ -29,7 +29,7 @@ jobs:
           python -m pytest tests/test_api.py -v
       - name: Validate Model Baseline and LLM Security Evidence
         run: |
-          python model-security/validate- security.py
+          python model-security/validate-security.py
       - name: Publish LLM Security Summary
         shell: bash
         run: |
